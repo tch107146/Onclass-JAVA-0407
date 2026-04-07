@@ -53,8 +53,6 @@ public class Onclass_JAVA_0407 {
         }
 
         // 2. 將基準身高投影到目標人物的位置上
-        // 從消失點 V 畫一條線經過基準人物的頭頂 (refTop)，這條線代表了空間中所有 180cm 高度的頂部軌跡
-        // 將這條軌跡線與目標人物的身體直線 (頭到腳) 求交點，即可得到「如果 180cm 的人站在目標位置時，在照片中的頭頂位置」
         Point2D.Double transferredTop = getIntersection(vanishingPoint, refTop, targetTop, targetBottom);
 
         if (transferredTop == null) {
@@ -65,7 +63,7 @@ public class Onclass_JAVA_0407 {
         double targetPixelHeight = getDistance(targetTop, targetBottom);
         double transferredRefPixelHeight = getDistance(transferredTop, targetBottom);
 
-        // 4. 利用比例算出真實身高： 目標真實身高 = 基準真實身高 * (目標像素高度 / 投影後的基準像素高度)
+        // 4. 利用比例算出真實身高
         return refHeight * (targetPixelHeight / transferredRefPixelHeight);
     }
 
@@ -76,7 +74,6 @@ public class Onclass_JAVA_0407 {
         // =========================================
         System.out.println("【作業一：如月車站都市傳說驗證】");
         
-        // 假設從照片中量測到的鐵軌座標 (請替換為你實際使用小畫家量測的座標)
         Point2D.Double leftTrackP1 = new Point2D.Double(384.0, 517.0);
         Point2D.Double leftTrackP2 = new Point2D.Double(202.0, 309.0);
         Point2D.Double rightTrackP1 = new Point2D.Double(542.0, 517.0);
@@ -91,36 +88,62 @@ public class Onclass_JAVA_0407 {
             System.out.println("計算結果：找不到交點。");
         }
 
-        // 分割號區隔
         System.out.println("\n=========================================================================\n");
 
         // =========================================
-        // 作業二：利用 Vanishing Line 測量學生身高
+        // 作業二：利用 Vanishing Line 測量學生身高 (照片一)
         // =========================================
-        System.out.println("【作業二：照片中學生身高測量】");
+        System.out.println("【作業二：照片中學生身高測量 - 第一張照片】");
 
-        // 1. 定義地平線 (Vanishing Line)
-        // 你需要先從照片背景中找出兩組平行線 (例如天花板邊緣、地板磁磚線) 算出兩個消失點，
-        // 將這兩個消失點連起來，就是地平線 (Vanishing Line)。這裡假設你已經算出了地平線上的兩個點。
         Point2D.Double horizonP1 = new Point2D.Double(0.0, 1168.0); 
         Point2D.Double horizonP2 = new Point2D.Double(1536.0, 1168.0);
 
-        // 2. 定義基準人物 (Just do it 衣服，180公分) 的頭腳座標
         Point2D.Double justDoItTop = new Point2D.Double(906.0, 1125.0);
         Point2D.Double justDoItBottom = new Point2D.Double(920.0, 1756.0);
-        double justDoItHeight = 180.0; // 真實身高
+        double justDoItHeight = 180.0; 
 
-        // 3. 定義目標人物 (要測量的同學) 的頭腳座標
         Point2D.Double targetTop = new Point2D.Double(494.0, 1137.0);
         Point2D.Double targetBottom = new Point2D.Double(493.0, 1604.0);
 
-        // 執行身高測量計算
-        double estimatedHeight = measureHeight(justDoItTop, justDoItBottom, justDoItHeight, 
+        double estimatedHeight1 = measureHeight(justDoItTop, justDoItBottom, justDoItHeight, 
                                                targetTop, targetBottom, horizonP1, horizonP2);
 
-        if (estimatedHeight > 0) {
+        if (estimatedHeight1 > 0) {
             System.out.printf("基準學生身高：%.1f 公分\n", justDoItHeight);
-            System.out.printf("測量結果：該名目標學生的估算身高為 %.1f 公分\n", estimatedHeight);
+            System.out.printf("測量結果：第一張照片目標學生的估算身高為 %.1f 公分\n", estimatedHeight1);
+        } else {
+            System.out.println("測量失敗，請檢查座標輸入。");
+        }
+
+        System.out.println("\n=========================================================================\n");
+
+        // =========================================
+        // 作業三：利用 Vanishing Line 測量學生身高 (照片二)
+        // =========================================
+        System.out.println("【作業三：照片中學生身高測量 - 第二張照片】");
+
+        // ⚠️ 請在這裡填入「第二張照片」的座標 ⚠️
+        Point2D.Double horizon2P1 = new Point2D.Double(0.0, 1004.0); // 假設同一場景地平線不變，若有變請修改
+        Point2D.Double horizon2P2 = new Point2D.Double(1536.0, 1004.0);
+
+        // 第二張照片中的基準人物座標 (可能因為站位改變而不同)
+        Point2D.Double justDoIt2Top = new Point2D.Double(837.0, 939.0); // 請替換
+        Point2D.Double justDoIt2Bottom = new Point2D.Double(841.0, 1294.0); // 請替換
+        
+        // 第二張照片中要測量的新同學座標
+        Point2D.Double target2Top = new Point2D.Double(660.0, 934.0); // 請替換
+        Point2D.Double target2Bottom = new Point2D.Double(672.0, 1432.0); // 請替換
+
+        // 執行第二張照片的身高測量計算
+        // (如果你的 justDoIt2 座標還是填 0.0，這裡會算出異常值，記得要補上真實座標喔！)
+        double estimatedHeight2 = measureHeight(justDoIt2Top, justDoIt2Bottom, justDoItHeight, 
+                                               target2Top, target2Bottom, horizon2P1, horizon2P2);
+
+        // 簡單防呆機制，避免一開始沒改座標印出錯誤訊息
+        if (justDoIt2Top.x == 0.0 && justDoIt2Top.y == 0.0) {
+             System.out.println("請記得將程式碼中的「第二張照片」變數 (justDoIt2Top 等) 替換為實際座標。");
+        } else if (estimatedHeight2 > 0) {
+            System.out.printf("測量結果：第二張照片目標學生的估算身高為 %.1f 公分\n", estimatedHeight2);
         } else {
             System.out.println("測量失敗，請檢查座標輸入。");
         }
